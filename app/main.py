@@ -6,7 +6,7 @@ Announcements; everything else sfMate answers from is public.
 Pages:  /  home    /login  sign up & log in    /setup  first-time profile    /app  the chatbot    /privacy    /support
 API:    /auth/*  accounts    /account (DELETE)    /profile    /welcome    /warmup    /chat (streamed)    /announcements/*
         /answers/{id} (pick a streamed answer back up, or DELETE to stop it)
-        /reminders and /feedback (iPhone app)
+        /reminders and /feedback (iPhone app)    /my/reminders (the student's own reminders, on their My page)
 """
 import logging
 import threading
@@ -19,7 +19,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Re
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import announcements, answers, auth, calendars, clubs, config, gpu_schedule, llm, mailer, menu, prompts, rag, reminders, router
+from . import announcements, answers, auth, calendars, clubs, config, gpu_schedule, llm, mailer, menu, my, prompts, rag, reminders, router
 from .db import announcement_summaries, engine, feedback, usage, users
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -383,6 +383,50 @@ def announcement_summary(req: AnnouncementRequest, user=Depends(auth.require_sch
 @app.get("/reminders")
 def upcoming_reminders(user=Depends(auth.current_user)):
     return {"days": reminders.upcoming(prompts.school_now())}
+
+
+# ---------- the student's own reminders (their My page) ----------
+class NewReminder(BaseModel):
+    text: str
+    due_at: str   # ISO date and time; without a UTC offset it means school time ("2026-12-01T07:00")
+
+
+class ReminderChange(BaseModel):   # send only what changes
+    text: str | None = None
+    due_at: str | None = None
+    done: bool | None = None
+    snooze: str | None = None   # "hour" or "tomorrow" (7 AM school time)
+
+
+def _my_reminder(action):
+    try:
+        return action()
+    except my.ReminderError as e:
+        raise HTTPException(400, str(e)) from None
+    except LookupError:
+        raise HTTPException(404, "That reminder isn't there anymore") from None
+
+
+@app.get("/my/reminders")
+def my_reminders(user=Depends(auth.current_user)):
+    return my.listing(user["username"])
+
+
+@app.post("/my/reminders")
+def add_my_reminder(req: NewReminder, user=Depends(auth.current_user)):
+    return _my_reminder(lambda: my.add(user["username"], req.text, my.parse_when(req.due_at)))
+
+
+@app.patch("/my/reminders/{reminder_id}")
+def change_my_reminder(reminder_id: int, req: ReminderChange, user=Depends(auth.current_user)):
+    return _my_reminder(lambda: my.change(user["username"], reminder_id, text=req.text, done=req.done, snooze=req.snooze,
+                                          when=my.parse_when(req.due_at) if req.due_at is not None else None))
+
+
+@app.delete("/my/reminders/{reminder_id}")
+def delete_my_reminder(reminder_id: int, user=Depends(auth.current_user)):
+    _my_reminder(lambda: my.delete(user["username"], reminder_id))
+    return {"ok": True}
 
 
 # ---------- feedback (the iPhone app's Send feedback) ----------

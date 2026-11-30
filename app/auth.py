@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from fastapi import Depends, Header, HTTPException
 
 from . import config, mailer
-from .db import ai_consent, engine, feedback, pending_signups, sessions, usage, users
+from .db import ai_consent, engine, feedback, my_reminders, pending_signups, sessions, usage, users
 
 log = logging.getLogger("sfmate.auth")
 
@@ -269,7 +269,7 @@ def set_ai_consent(username, accepted):
 def delete_account(user):
     """Everything tied to the student. Shared announcement summaries are per topic set, not anyone's, so they stay."""
     with engine.begin() as conn:
-        for table in (feedback, usage, sessions, ai_consent):
+        for table in (feedback, usage, sessions, ai_consent, my_reminders):
             conn.execute(table.delete().where(table.c.username == user["username"]))
         conn.execute(pending_signups.delete().where(pending_signups.c.email == user["email"]))
         conn.execute(users.delete().where(users.c.username == user["username"]))

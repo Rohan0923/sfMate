@@ -67,6 +67,16 @@ ai_consent = sa.Table(   # the student agreed, in the app, to questions being se
     sa.Column("accepted_at", sa.Float, nullable=False),
 )
 
+my_reminders = sa.Table(   # the student's own reminders, on their My page (app/my.py)
+    "my_reminders", metadata,
+    sa.Column("id", sa.Integer, primary_key=True, autoincrement=True),
+    sa.Column("username", sa.String(255), sa.ForeignKey("users.username", ondelete="CASCADE"), nullable=False, index=True),
+    sa.Column("text", sa.String(200), nullable=False),
+    sa.Column("due_at", sa.Float, nullable=False),                  # when to show it
+    sa.Column("created_at", sa.Float, nullable=False),
+    sa.Column("done_at", sa.Float),                                 # None until the student ticks it off
+)
+
 saved_pages = sa.Table(   # the last good copy of a page sfMate reads live (the cafe menu), so a restart doesn't lose it
     "saved_pages", metadata,
     sa.Column("name", sa.String(40), primary_key=True),
