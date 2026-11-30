@@ -144,8 +144,11 @@ def _announcement_context(question, history, now, prefs, n, ann=None, summary=No
         day = tf.start if tf else today
         if day > today and re.fullmatch(rf"(this |coming )?({dates.WD})", tf.phrase):
             day -= timedelta(days=7)   # announcements are never in the future: "wednesday's" means the last one
-        # "today's announcements" before today's email arrives: give the latest one (with a note). Another day: exact.
-        exact = bool(tf) and day != today
+        # The email has to be from the day asked about: "today's announcements" before today's email arrives says so,
+        # never an older day's. Only a specific question that names no day ("did the announcements mention DECA?")
+        # reads the latest email instead, with a note saying which day it's from.
+        summary = announcements.wants_summary(question) if summary is None else summary
+        exact = bool(tf) or summary
         ann, note_text = announcements.for_date(day, exact=exact)
         if not ann and announcements.refresh_now(f"no email for {day} when asked {question[:60]!r}"):
             ann, note_text = announcements.for_date(day, exact=exact)   # the inbox was just re-read
@@ -154,7 +157,7 @@ def _announcement_context(question, history, now, prefs, n, ann=None, summary=No
             log.warning("no announcement email for %s: the inbox has %d email(s)%s; last read: %s", day, len(inbox),
                         f", latest {inbox[-1]['label']}" if inbox else "",
                         "never" if announcements.last_checked is None else time.strftime("%H:%M:%S", time.localtime(announcements.last_checked)))
-            return [Context("announcements", _missing_text(day), [], note=ANNOUNCE_DETAIL_NOTE)]
+            return [Context("announcements", _missing_text(day, today), [], note=ANNOUNCE_DETAIL_NOTE)]
     summary = announcements.wants_summary(question) if summary is None else summary
     title = f"Daily Announcements · {ann['label']}"
     head = f"[{n}] Daily Announcements email, sent {ann['label']}." + (f" ({note_text})" if note_text else "")
@@ -189,11 +192,19 @@ def _announcement_context(question, history, now, prefs, n, ann=None, summary=No
     return contexts
 
 
-def _missing_text(day):
+def _missing_text(day, today):
     if announcements.last_checked is None and announcements.enabled():
         return ("sfMate hasn't been able to read its Daily Announcements inbox yet (it keeps trying). Tell the student "
                 "the announcements aren't loaded right now and to ask again in a minute or two.")
     inbox = announcements.announcements
+    if day == today:
+        text = (f"Today's Daily Announcements email ({dates.long_day(day)}) hasn't come in yet. Tell the student that, "
+                "and do not summarize or quote any other day's announcements.")
+        if inbox:
+            latest = inbox[-1]["sent"].date()
+            text += f" The most recent email is from {dates.long_day(latest)}"
+            text += f": they can ask for \"{latest:%A}'s announcements\" to get it." if (today - latest).days < 7 else "."
+        return text
     text = f"There's no Daily Announcements email for {dates.long_day(day)} in sfMate's inbox"
     return text + (f" (the latest one is from {inbox[-1]['label']})." if inbox else ".")
 

@@ -59,8 +59,16 @@ def test_summaries_use_the_students_topics_plus_lunch(monkeypatch):
 
 def test_which_email(monkeypatch):
     monkeypatch.setattr(announcements, "announcements", [email_on(TODAY - timedelta(days=1), "<thu>")])
-    (ctx,) = router._announcement_context("what's in today's announcements", [], NOW, announcements.TOPIC_KEYS, 1)[:1]
-    assert "sent Thu Oct 8, 2026" in ctx.text and "most recent one" in ctx.text   # today's hasn't come in yet
+    for asked in ("what's in today's announcements", "summarize the announcements", "did today's announcements mention DECA"):
+        (ctx,) = router._announcement_context(asked, [], NOW, announcements.TOPIC_KEYS, 1)   # today's hasn't come in yet
+        assert ctx.sources == [] and "DECA" not in ctx.text   # so nothing from Thursday's, and no lunch block either
+        assert ctx.text == ("Today's Daily Announcements email (Friday, October 9, 2026) hasn't come in yet. Tell the "
+                            "student that, and do not summarize or quote any other day's announcements. The most recent "
+                            "email is from Thursday, October 8, 2026: they can ask for \"Thursday's announcements\" to get it.")
+    (ctx,) = router._announcement_context("thursday's announcements", [], NOW, announcements.TOPIC_KEYS, 1)[:1]
+    assert "sent Thu Oct 8, 2026" in ctx.text and "most recent" not in ctx.text   # asked for by day: that day's email
+    (ctx,) = router._announcement_context("did the announcements mention DECA", [], NOW, announcements.TOPIC_KEYS, 1)
+    assert "sent Thu Oct 8, 2026" in ctx.text and "most recent one" in ctx.text   # no day named: the latest, labeled
     (ctx,) = router._announcement_context("did wednesday's announcements mention DECA", [], NOW, announcements.TOPIC_KEYS, 1)
     assert ctx.text == ("There's no Daily Announcements email for Wednesday, October 7, 2026 in sfMate's inbox "
                         "(the latest one is from Thu Oct 8, 2026).")
