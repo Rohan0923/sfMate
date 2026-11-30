@@ -132,3 +132,22 @@ def test_refresh_keeps_the_last_menu_if_the_page_breaks(monkeypatch):
     with pytest.raises(requests.ConnectionError):
         menu.refresh()
     assert menu.sections is good
+
+
+def test_a_restart_starts_from_the_saved_menu(monkeypatch):
+    class Resp:
+        status_code, text = 200, PAGE
+        def raise_for_status(self): pass
+    monkeypatch.setattr(menu.requests, "get", lambda url, **kw: Resp())
+    monkeypatch.setattr(config, "MENU_URL", "https://cafe")
+    assert menu.restore() is False   # nothing saved yet
+    menu.refresh()
+    good, read_at = menu.sections, menu.fetched_at
+    Resp.text = "<html><body>Checking your browser...</body></html>"   # blocked from now on
+    with pytest.raises(ValueError):
+        menu.refresh()
+    menu.sections, menu.fetched_at = [], None   # the server restarts
+    assert menu.restore() is True
+    assert menu.sections == good and menu.fetched_at == read_at
+    assert "Bianca Pizza Individual — $5.50" in menu.context("what's for lunch tomorrow?", [], NOW)[0]
+

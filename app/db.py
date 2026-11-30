@@ -67,6 +67,13 @@ ai_consent = sa.Table(   # the student agreed, in the app, to questions being se
     sa.Column("accepted_at", sa.Float, nullable=False),
 )
 
+saved_pages = sa.Table(   # the last good copy of a page sfMate reads live (the cafe menu), so a restart doesn't lose it
+    "saved_pages", metadata,
+    sa.Column("name", sa.String(40), primary_key=True),
+    sa.Column("html", sa.Text, nullable=False),
+    sa.Column("fetched_at", sa.Float, nullable=False),
+)
+
 
 def _normalize(url):
     # Render hands out postgres:// URLs; SQLAlchemy wants postgresql+psycopg://

@@ -1,4 +1,5 @@
 """The Lancer Cafe menu, read live from sfhs.com/lancer-cafe (refreshed every couple of hours), split by day.
+The last good copy of the page is saved in the database, so a restart while the page can't be read keeps the menu.
 
 Food questions ("what's for lunch today?", "is there pizza Friday?") skip search: the day is worked out in code
 (app/dates.py) and the model gets exactly that day's menu, plus the everyday items, hours, and payment info."""
@@ -10,9 +11,10 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import requests
+import sqlalchemy as sa
 from bs4 import BeautifulSoup
 
-from . import config, dates
+from . import config, dates, db
 from .announcements import clean_text, html_to_text
 
 log = logging.getLogger("sfmate.menu")
@@ -103,6 +105,32 @@ def refresh():
         raise ValueError("found no dated menu days on the page")
     sections, fetched_at = parsed, now
     log.info("menu: %d dated days across %s", days, ", ".join(s.name for s in parsed if s.days))
+    try:
+        _save(r.text, now)
+    except Exception:
+        log.exception("couldn't save the menu page to the database (the menu itself is loaded)")
+
+
+def _save(html, when):
+    with db.engine.begin() as conn:
+        conn.execute(db.saved_pages.delete().where(db.saved_pages.c.name == "menu"))
+        conn.execute(db.saved_pages.insert().values(name="menu", html=html, fetched_at=when.timestamp()))
+
+
+def restore():
+    """Loads the last good copy of the page from the database. True if there was one."""
+    global sections, fetched_at
+    with db.engine.connect() as conn:
+        row = conn.execute(sa.select(db.saved_pages).where(db.saved_pages.c.name == "menu")).first()
+    if not row:
+        return False
+    when = datetime.fromtimestamp(row.fetched_at, SCHOOL_TZ)
+    parsed = parse_page(row.html, when.date())   # the day it was read, so dates without a year land where they did then
+    if not any(s.days for s in parsed):
+        return False
+    sections, fetched_at = parsed, when
+    log.info("menu: starting from the copy saved %s", f"{when:%a %b} {when.day} at {when:%I:%M %p}")
+    return True
 
 
 def _refresher(stop):
@@ -119,6 +147,10 @@ def start():
     if not config.MENU_URL:
         log.warning("the Lancer Cafe menu is off: set MENU_URL")
         return
+    try:
+        restore()   # something to answer from if the page can't be read right now
+    except Exception:
+        log.exception("couldn't load the saved menu page")
     _stop.clear()
     threading.Thread(target=_refresher, args=(_stop,), daemon=True, name="menu").start()
 

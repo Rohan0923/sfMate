@@ -169,8 +169,9 @@ Announcements).
 - **Announcements not showing:** the logs say "skipped an email from …" if the sender isn't in `ANNOUNCE_SENDERS`.
 - **Calendar events missing:** the logs say "calendar N failed to refresh" if a feed is down; sfMate keeps the
   last copy it got and tries again in 30 minutes.
-- **Menu questions say "no menu posted":** either the cafe hasn't posted that day yet, or the page changed shape. The
-  logs say "menu refresh failed" in that case; sfMate keeps the last menu it read.
+- **Menu questions say "no menu posted":** either the cafe hasn't posted that day yet, or the page couldn't be read
+  (it changed shape, or sfhs.com's bot filter answered with a 403). The logs say "menu refresh failed" in that case;
+  sfMate keeps the last menu it read, and saves it in the `saved_pages` table so a restart doesn't lose it.
 - **Feedback from the app:** every message is saved in the `feedback` table and emailed to `SUPPORT_EMAIL`. If the
   emails stop, the logs say "couldn't email feedback".
 - **Keep the web service at 1 instance.** The announcements checker and login throttling live in memory.
