@@ -26,7 +26,9 @@ def test_reminders_need_login(client):
 
 def test_add_list_finish_and_delete(client, make_user):
     h = make_user()
-    assert client.get("/my/reminders", headers=h).json() == {"due": [], "upcoming": [], "done": []}
+    empty = client.get("/my/reminders", headers=h).json()
+    assert datetime.now(TZ) - datetime.fromisoformat(empty.pop("now")) < timedelta(minutes=1)   # school time, for "Today" labels
+    assert empty == {"due": [], "upcoming": [], "done": []}
     later = client.post("/my/reminders", json={"text": "  Bring   cleats ", "due_at": soon(days=2)}, headers=h).json()
     first = client.post("/my/reminders", json={"text": "Email Mr. K", "due_at": soon(hours=1)}, headers=h).json()
     assert later["text"] == "Bring cleats" and later["due"] is False and later["done_at"] is None

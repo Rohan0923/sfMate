@@ -65,15 +65,16 @@ def _get(conn, username, reminder_id):
 
 
 def listing(username, now=None):
-    """{"due": time has come, earliest first; "upcoming": earliest first; "done": finished lately, newest first}."""
+    """{"now": school time; "due": time has come, earliest first; "upcoming": earliest first; "done": finished lately,
+    newest first}."""
     now = now or datetime.now(SCHOOL_TZ)
     with db.engine.connect() as conn:
         found = conn.execute(sa.select(T).where(T.c.username == username).order_by(T.c.due_at, T.c.id)).all()
     active = [_shape(r, now) for r in found if r.done_at is None]
     shown_since = (now - timedelta(days=DONE_SHOWN_DAYS)).timestamp()
     done = sorted((r for r in found if r.done_at is not None and r.done_at >= shown_since), key=lambda r: -r.done_at)
-    return {"due": [r for r in active if r["due"]], "upcoming": [r for r in active if not r["due"]],
-            "done": [_shape(r, now) for r in done]}
+    return {"now": now.isoformat(timespec="seconds"), "due": [r for r in active if r["due"]],
+            "upcoming": [r for r in active if not r["due"]], "done": [_shape(r, now) for r in done]}
 
 
 def add(username, text, when, now=None):

@@ -141,6 +141,83 @@
   #send:disabled { background: #d1d5db; cursor: default; }
   .disclaimer { max-width: 780px; margin: 8px auto 0; text-align: center; font-size: 12px; color: var(--muted); }
 
+  /* Sidebar (Chat / My) and the page beside it */
+  .shell { flex: 1; display: flex; min-height: 0; }
+  .sidebar {
+    flex: none; width: 168px; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px;
+    background: var(--panel); border-right: 1px solid var(--border);
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border: none; border-radius: 10px;
+    background: transparent; font: inherit; font-size: 15px; color: var(--text); cursor: pointer; text-align: left;
+  }
+  .nav-btn:hover { background: var(--bg); }
+  .nav-btn.active { background: var(--bg); font-weight: 600; color: var(--brown); box-shadow: inset 3px 0 0 var(--gold); }
+  .badge {
+    margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 999px; text-align: center;
+    background: var(--gold-dark); color: #fff; font-size: 12px; font-weight: 600;
+  }
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .view[hidden], .badge[hidden], .due-bar[hidden], .form-error[hidden] { display: none; }
+  @media (max-width: 640px) {   /* phones: the sidebar becomes a strip of tabs under the header */
+    .shell { flex-direction: column; }
+    .sidebar { width: auto; flex-direction: row; padding: 6px 10px; border-right: none; border-bottom: 1px solid var(--border); }
+    .nav-btn { width: auto; }
+    .nav-btn.active { box-shadow: inset 0 -3px 0 var(--gold); }
+    .badge { margin-left: 2px; }
+  }
+
+  /* Reminders whose time has come, above the chat */
+  .due-bar { background: #fbf3e8; border-bottom: 1px solid #e9cfae; padding: 6px 16px; }
+  .due-item { max-width: 780px; margin: 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 0; font-size: 14px; }
+  .due-item .what { font-weight: 600; color: var(--brown); overflow-wrap: anywhere; }
+  .due-item .when { color: var(--muted); font-size: 13px; }
+  .due-item .gap { flex: 1; }
+  .chip {
+    border: 1px solid var(--border); background: var(--panel); border-radius: 999px; padding: 4px 12px;
+    font: inherit; font-size: 13px; cursor: pointer; color: var(--text);
+  }
+  .chip:hover { border-color: var(--gold); }
+  .chip.go { background: var(--gold-dark); border-color: var(--gold-dark); color: #fff; font-weight: 600; }
+  .chip.go:hover { background: var(--brown); border-color: var(--brown); }
+
+  /* My page */
+  .my { flex: 1; overflow-y: auto; }
+  .my-inner { max-width: 780px; margin: 0 auto; padding: 24px 16px 40px; }
+  .my h1 { margin: 0 0 4px; font-size: 24px; color: var(--brown); }
+  .my .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--brown); }
+  .card h3 { margin: 18px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .add-reminder { display: flex; gap: 8px; flex-wrap: wrap; }
+  .add-reminder input[type=text] { flex: 1 1 220px; }
+  .field {
+    min-width: 0; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font: inherit; font-size: 14px; background: var(--white); color: var(--text);
+  }
+  .field:focus { outline: none; border-color: var(--gold); }
+  .form-error { margin: 8px 0 0; font-size: 13px; color: #9a3412; }
+  .reminder { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .reminder:last-child { border-bottom: none; }
+  .reminder .what { flex: 1 1 200px; overflow-wrap: anywhere; }
+  .reminder input[type=text] { flex: 1 1 200px; }
+  .reminder .when { font-size: 13px; color: var(--muted); }
+  .reminder.due .when { color: #9a3412; font-weight: 600; }
+  .reminder.done .what { text-decoration: line-through; color: var(--muted); }
+  .tick {
+    flex: none; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--gold);
+    background: var(--white); color: #fff; font-size: 13px; line-height: 1; cursor: pointer;
+  }
+  .tick:hover { background: var(--bg); }
+  .tick.on, .tick.on:hover { background: var(--gold-dark); border-color: var(--gold-dark); }
+  .link-btn { border: none; background: none; padding: 2px 4px; font: inherit; font-size: 13px; color: var(--gold-dark); cursor: pointer; }
+  .link-btn:hover { text-decoration: underline; }
+  .empty { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+  .about { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; font-size: 15px; margin: 0 0 14px; }
+  .about dt { color: var(--muted); }
+  .about dd { margin: 0; overflow-wrap: anywhere; }
+
   /* Settings dialog */
   dialog { border: none; border-radius: 14px; padding: 22px; width: min(460px, 92vw); box-shadow: 0 10px 40px rgba(0,0,0,.2); }
   dialog::backdrop { background: rgba(0,0,0,.35); }
@@ -161,11 +238,19 @@
   <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Not connected</span></div>
   <button class="icon-btn" id="newChat" title="New chat">＋ New chat</button>
   <span class="user-name" id="userName"></span>
-  <button class="icon-btn" id="profile" title="Your name, grade, hobbies…" hidden>Profile</button>
   <button class="icon-btn" id="logout" title="Log out" hidden>Log out</button>
   <button class="icon-btn" id="openSettings" title="Backend settings">⚙️</button>
 </header>
 
+<div class="shell">
+<nav class="sidebar" aria-label="Pages">
+  <button class="nav-btn active" id="navChat" type="button">💬 Chat</button>
+  <button class="nav-btn" id="navMy" type="button">⭐ My<span class="badge" id="dueBadge" hidden></span></button>
+</nav>
+<div class="content">
+<div class="due-bar" id="dueBar" hidden></div>
+
+<section class="view" id="chatView">
 <main id="scroller">
   <div class="thread" id="thread"></div>
 </main>
@@ -177,6 +262,31 @@
   </form>
   <div class="disclaimer">sfMate can make mistakes. Check important info with the school or the Student-Parent Handbook.</div>
 </footer>
+</section>
+
+<section class="view" id="myView" hidden>
+<div class="my"><div class="my-inner">
+  <h1 id="myTitle">My page</h1>
+  <p class="sub">Your reminders, and what sfMate knows about you.</p>
+  <div class="card">
+    <h2>Reminders</h2>
+    <form class="add-reminder" id="addReminder">
+      <input class="field" type="text" id="reminderText" maxlength="200" placeholder="Remind me to…" aria-label="What to remind you about" required>
+      <input class="field" type="datetime-local" id="reminderWhen" aria-label="When (school time)" title="School time" required>
+      <button class="primary" type="submit">Add</button>
+    </form>
+    <p class="form-error" id="reminderError" hidden></p>
+    <div id="reminderLists"></div>
+  </div>
+  <div class="card">
+    <h2>About you</h2>
+    <dl class="about" id="aboutYou"></dl>
+    <button class="icon-btn" id="editProfile" type="button">Edit</button>
+  </div>
+</div></div>
+</section>
+</div>
+</div>
 
 <dialog id="settings">
   <form method="dialog" id="settingsForm">
@@ -292,8 +402,11 @@ async function loadUser() {
     if (chips) { chips.innerHTML = suggestions().map((s) => `<button class="suggestion">${escapeHtml(s)}</button>`).join(""); wireSuggestions(); }
     firstName = me.profile?.first_name || "";
     $("userName").textContent = firstName || me.name;
-    $("profile").hidden = false;
     $("logout").hidden = false;
+    renderAbout(me);
+    $("myTitle").textContent = firstName ? `${firstName}'s page` : "My page";
+    loadReminders();
+    setInterval(() => { if (editingReminder === null) loadReminders(); }, 60 * 1000);   // a reminder's time can come while the tab is open
     const greeting = document.querySelector("#welcome h1");   // welcome screen is already showing: add their name
     if (greeting) greeting.textContent = welcomeText();
     // Once the welcome note is settled (it may itself have woken the GPU), make sure the GPU is awake for their first question
@@ -329,7 +442,7 @@ async function loadWelcomeNote() {
 function warmUp() {
   fetch(apiBase + "/warmup", { method: "POST", headers: apiHeaders() }).catch(() => {});
 }
-$("profile").onclick = () => { location.href = SETUP_PAGE; };
+$("editProfile").onclick = () => { location.href = SETUP_PAGE; };
 $("logout").onclick = () => {
   // Log out locally first so this always works, even if the server is slow or unreachable; then tell the server
   const headers = apiHeaders();
@@ -523,6 +636,7 @@ async function streamReply(path, body, shownText, historyText) {
     setBusy(false);
     scrollToBottom();
     input.focus();
+    loadReminders();   // the question may have set one
   }
 }
 
@@ -599,6 +713,158 @@ function declineAnnouncements(shownText) {
   addMessage("bot", "<p>No worries. If you change your mind, just ask me what's in today's announcements.</p>");
 }
 
+// ---------- pages: Chat and My ----------
+function showView(name) {
+  const my = name === "my";
+  $("chatView").hidden = my;
+  $("myView").hidden = !my;
+  $("navChat").classList.toggle("active", !my);
+  $("navMy").classList.toggle("active", my);
+  $("newChat").hidden = my;
+  window.history.replaceState(null, "", my ? "#my" : location.pathname + location.search);   // a refresh stays on the same page
+  renderReminders();
+  if (my) loadReminders(); else input.focus();
+}
+$("navChat").onclick = () => showView("chat");
+$("navMy").onclick = () => showView("my");
+
+// ---------- My page: reminders ----------
+// Times come from the server in school time ("2026-12-01T07:00:00-08:00") and are shown as written, wherever the browser is.
+let reminders = { now: "", due: [], upcoming: [], done: [] };
+let editingReminder = null;   // id of the one whose Edit form is open
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function wallClock(iso) {
+  const [y, mo, d, h, mi] = iso.match(/\d+/g).map(Number);
+  return { y, mo, d, h, mi, day: Date.UTC(y, mo - 1, d) / 864e5 };
+}
+function whenText(iso) {
+  const t = wallClock(iso), away = reminders.now ? t.day - wallClock(reminders.now).day : NaN;
+  const time = `${t.h % 12 || 12}:${String(t.mi).padStart(2, "0")} ${t.h < 12 ? "AM" : "PM"}`;
+  const day = away === 0 ? "Today" : away === 1 ? "Tomorrow" : away === -1 ? "Yesterday"
+    : `${DAY_NAMES[new Date(t.day * 864e5).getUTCDay()]} ${MONTH_NAMES[t.mo - 1]} ${t.d}`;
+  return `${day}, ${time}`;
+}
+
+async function reminderCall(method, path = "", body) {
+  const r = await fetch(apiBase + "/my/reminders" + path, {
+    method, headers: apiHeaders(body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 401 && SERVED_BY_BACKEND) { goToLogin(); throw new Error("Logged out"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work. Try again.");
+  return data;
+}
+async function loadReminders() {
+  if (!apiBase || !sessionToken) return;
+  try {
+    reminders = await reminderCall("GET");
+    renderReminders();
+  } catch {}   // offline for a moment: the next check will catch up
+}
+function reminderError(message) {
+  $("reminderError").textContent = message || "";
+  $("reminderError").hidden = !message;
+}
+async function reminderAction(method, path, body) {
+  try {
+    await reminderCall(method, path, body);
+    reminderError("");
+  } catch (err) {
+    reminderError(err.message);
+  }
+  await loadReminders();
+}
+
+function reminderRow(r, kind) {
+  if (editingReminder === r.id) return `
+    <form class="reminder" data-id="${r.id}">
+      <input class="field" type="text" name="text" maxlength="200" value="${escapeHtml(r.text)}" aria-label="What to remind you about" required>
+      <input class="field" type="datetime-local" name="when" value="${r.due_at.slice(0, 16)}" aria-label="When (school time)" required>
+      <button class="chip go" type="submit">Save</button>
+      <button class="chip" type="button" data-act="cancel">Cancel</button>
+    </form>`;
+  const done = kind === "done";
+  return `
+    <div class="reminder ${kind}" data-id="${r.id}">
+      <button class="tick ${done ? "on" : ""}" type="button" data-act="${done ? "undo" : "done"}" title="${done ? "Not done after all" : "Done"}" aria-label="${done ? "Not done after all" : "Done"}">${done ? "✓" : ""}</button>
+      <span class="what">${escapeHtml(r.text)}</span>
+      <span class="when">${whenText(r.due_at)}</span>
+      ${kind === "due" ? `<button class="chip" type="button" data-act="hour">In 1 hour</button><button class="chip" type="button" data-act="tomorrow">Tomorrow</button>` : ""}
+      ${done ? "" : `<button class="link-btn" type="button" data-act="edit">Edit</button>`}
+      <button class="link-btn" type="button" data-act="delete">Delete</button>
+    </div>`;
+}
+
+function renderReminders() {
+  const { due, upcoming, done } = reminders;
+  const group = (title, list, kind) => (list.length ? `<h3>${title}</h3>` + list.map((r) => reminderRow(r, kind)).join("") : "");
+  $("reminderLists").innerHTML = group("Time's up", due, "due") + group("Coming up", upcoming, "upcoming") + group("Done this week", done, "done")
+    || `<p class="empty">No reminders yet. Add one above.</p>`;
+  if (!$("reminderWhen").value && reminders.now) {   // a starting point for the Add form: tomorrow, 7 AM
+    const t = wallClock(reminders.now);
+    $("reminderWhen").value = new Date((t.day + 1) * 864e5).toISOString().slice(0, 10) + "T07:00";
+  }
+  // Time's up: a count on the My button, and a bar above the chat (the My page lists them itself)
+  $("dueBadge").textContent = due.length;
+  $("dueBadge").hidden = !due.length;
+  $("dueBar").hidden = !due.length || !$("myView").hidden;
+  $("dueBar").innerHTML = due.slice(0, 3).map((r) => `
+    <div class="due-item" data-id="${r.id}">
+      <span aria-hidden="true">⏰</span><span class="what">${escapeHtml(r.text)}</span><span class="when">${whenText(r.due_at)}</span>
+      <span class="gap"></span>
+      <button class="chip go" type="button" data-act="done">Done</button>
+      <button class="chip" type="button" data-act="hour">In 1 hour</button>
+      <button class="chip" type="button" data-act="tomorrow">Tomorrow</button>
+    </div>`).join("")
+    + (due.length > 3 ? `<div class="due-item"><button class="link-btn" type="button" data-act="more">+ ${due.length - 3} more on your My page</button></div>` : "");
+}
+
+function onReminderClick(e) {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const act = btn.dataset.act, id = btn.closest("[data-id]")?.dataset.id;
+  if (act === "more") return showView("my");
+  if (act === "edit" || act === "cancel") { editingReminder = act === "edit" ? Number(id) : null; return renderReminders(); }
+  if (act === "delete") return confirm("Delete this reminder?") && reminderAction("DELETE", `/${id}`);
+  reminderAction("PATCH", `/${id}`, act === "done" ? { done: true } : act === "undo" ? { done: false } : { snooze: act });
+}
+$("reminderLists").addEventListener("click", onReminderClick);
+$("dueBar").addEventListener("click", onReminderClick);
+$("reminderLists").addEventListener("submit", (e) => {   // Save in a reminder's Edit form: send only what changed
+  e.preventDefault();
+  const id = Number(e.target.dataset.id), was = [...reminders.due, ...reminders.upcoming].find((r) => r.id === id);
+  const text = e.target.elements.text.value.trim(), when = e.target.elements.when.value, body = {};
+  if (was && text !== was.text) body.text = text;
+  if (was && when !== was.due_at.slice(0, 16)) body.due_at = when;
+  editingReminder = null;
+  reminderAction("PATCH", `/${id}`, body);
+});
+$("addReminder").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await reminderCall("POST", "", { text: $("reminderText").value, due_at: $("reminderWhen").value });
+    $("reminderText").value = "";
+    reminderError("");
+  } catch (err) {
+    reminderError(err.message);
+  }
+  await loadReminders();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && editingReminder === null) loadReminders(); });
+
+// ---------- My page: about you (edited on the setup page) ----------
+const GRADES = { 9: "Freshman", 10: "Sophomore", 11: "Junior", 12: "Senior" };
+function renderAbout(me) {
+  const p = me.profile && !me.profile.skipped ? me.profile : {};
+  const rows = [["Name", p.first_name || me.name], ["Email", me.email], ["Grade", p.grade ? `${GRADES[p.grade]} (${p.grade}th)` : ""],
+                ["Hobbies", p.hobbies], ["Favorite food", p.favorite_food]];
+  if (me.school_member && p.announcements) rows.push(["Announcement topics", `${p.announcements.length} chosen`]);
+  $("aboutYou").innerHTML = rows.map(([label, value]) =>
+    `<dt>${label}</dt><dd>${value ? escapeHtml(String(value)) : `<span class="empty">Not set</span>`}</dd>`).join("");
+}
+
 $("newChat").onclick = () => {
   if (controller) controller.abort();
   history = [];
@@ -608,6 +874,7 @@ $("newChat").onclick = () => {
 };
 
 showWelcome();
+if (location.hash === "#my") showView("my");
 </script>
 </body>
 </html>
