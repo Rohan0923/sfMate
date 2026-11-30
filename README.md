@@ -56,7 +56,7 @@ The same password lets sfMate read Daily Announcements and send sign-up codes.
    | GPU | **24 GB or more**: RTX A5000, RTX 3090, RTX 4090, RTX A6000. Leave the bigger, pricier ones unchecked. |
    | Active (min) workers | `0` (scale to zero) |
    | Max workers | `1` |
-   | Idle timeout | `60` seconds (stays warm 1 minute after the last question) |
+   | Idle timeout | `300` seconds (stays warm 5 minutes after the last question) |
    | FlashBoot | on |
    | Execution timeout | `600` seconds |
    | Network volume | the one from step 2 |
