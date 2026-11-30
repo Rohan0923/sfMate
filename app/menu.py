@@ -20,7 +20,7 @@ from .announcements import clean_text, html_to_text
 log = logging.getLogger("sfmate.menu")
 
 SCHOOL_TZ = ZoneInfo(config.SCHOOL_TIMEZONE)
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; sfMate/1.0)"}
+HEADERS = config.SFHS_HEADERS
 DAY_LINE = re.compile(r"^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s*\(?\s*(\d{1,2})\s*/\s*(\d{1,2})(?:\s*/\s*\d{2,4})?\s*\)?\s*$", re.I)
 HEADER_LINE = re.compile(r"\b(items|features|options|specials|menu)\b|:$", re.I)
 INFO_LINE = re.compile(r"^(hours|location|payment)\b", re.I)

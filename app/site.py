@@ -7,11 +7,11 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 import trafilatura
 
-from . import rag
+from . import config, rag
 
 log = logging.getLogger("sfmate.site")
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; sfMate/1.0)"}
+HEADERS = config.SFHS_HEADERS
 CLUB_PAGES = re.compile(r"club|activit|affinity|intramural|athlet|sport|leadership|announcements-", re.I)
 PAGES = 2
 PAGE_CHARS = 5500

@@ -21,7 +21,7 @@ from .announcements import clean_text, html_to_text
 log = logging.getLogger("sfmate.clubs")
 
 SCHOOL_TZ = ZoneInfo(config.SCHOOL_TIMEZONE)
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; sfMate/1.0)"}
+HEADERS = config.SFHS_HEADERS
 MIN_CLUBS = 20          # fewer than this means the page changed shape: keep the last good copy
 DETAIL_CHARS = 7000     # full descriptions handed over per question
 INTRO_CHARS = 900

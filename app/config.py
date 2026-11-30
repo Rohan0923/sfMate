@@ -82,6 +82,11 @@ CALENDAR_ICS_URLS = [u.strip().replace("webcal://", "https://", 1)
                      for u in _env("CALENDAR_ICS_URLS", _SFHS_CALENDARS).split(",") if u.strip()]
 CALENDAR_REFRESH_MINUTES = float(_env("CALENDAR_REFRESH_MINUTES", "30"))
 
+# Sent with every request to sfhs.com. The site's bot filter answers 403 (a "prove you're a browser" page) to requests
+# without the Accept and Accept-Language headers, whatever the User-Agent says.
+SFHS_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; sfMate/1.0)",
+                "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9"}
+
 # Lancer Cafe menu page (read live); "" turns it off
 MENU_URL = _env("MENU_URL", "https://www.sfhs.com/lancer-cafe")
 MENU_REFRESH_MINUTES = float(_env("MENU_REFRESH_MINUTES", "120"))
