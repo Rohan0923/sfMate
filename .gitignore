@@ -10,3 +10,6 @@ sfmate-dev.db
 
 # downloaded emails (personal); the anonymized test copy lives in tests/fixtures
 /*.eml
+
+# App Store review login (secret)
+app-store/review-login.local.txt

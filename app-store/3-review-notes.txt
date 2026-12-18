@@ -1,0 +1,64 @@
+sfMate: App Review Information
+===============================
+Where: App Store Connect -> sfMate -> (your version) -> App Review Information.
+Only Apple's review team sees this section; it isn't shown on the App Store.
+
+DON'T put the real password in this file: the sfmate folder is a git repo that gets pushed. Type the password
+straight into App Store Connect.
+
+
+SIGN-IN REQUIRED
+----------------
+[x] Sign-in required
+User name:  appreview
+Password:   (in review-login.local.txt, type it into App Store Connect directly)
+
+Before submitting, check that both are set on Render (Environment tab), then log in with them yourself on the
+live site or in a TestFlight/Xcode build. The review account skips the emailed code; normal accounts can't.
+
+
+CONTACT INFORMATION
+-------------------
+First name, last name, phone, email: whoever Apple should call or email if review has a problem. The account
+holder (your mom) is the safest choice; the email can be the sfMate Gmail.
+
+
+NOTES  (paste everything between the lines; App Store Connect allows up to 4000 characters)
+----------------------------------------------------------------------------------------------------
+sfMate is an AI advisor for Saint Francis High School (Mountain View, California). It answers questions about the school's calendar, cafeteria menu, clubs, courses, and student handbook, using the school's public website, public calendars, and public handbook as sources. Anyone can use it.
+
+SIGNING IN
+Anyone can sign up with any email address, confirmed by a 6-digit code sent to it. To save reviewers from needing an inbox, we've provided a demo account above that skips the code. It is a regular public account, not a school account. On the Log in screen, enter the user name in "Enter your username or email", then the password, and tap "Log in". This account skips the emailed code.
+
+AFTER SIGNING IN
+1. Profile setup appears. Every field is optional; tap "Yo, just get me to the chatbot" to skip it.
+2. A screen explains that sfMate uses AI and asks permission to send questions to RunPod, the company that runs the AI model. Nothing is sent until the user agrees. Tap "I agree" to continue.
+3. Ask anything, or tap a suggestion such as "When is the next liturgy?" or "What's on the menu?". Other good examples: "Is there school on Friday?", "How do I join a club?", "What's the dress code?".
+
+Answers usually begin within a few seconds. If the server's GPU has been idle, the first answer can take up to a couple of minutes, and the app shows "Waking up sfMate's brain…" while it starts.
+
+WHERE THINGS ARE
+- Account menu (person icon, top right): Profile, topics & reminders; Send feedback; Support; Privacy policy; Log out; Delete account.
+- Delete account permanently deletes the account, profile, and feedback immediately.
+- AI permission can be withdrawn under Account menu > Profile, topics & reminders > Stop sharing.
+- Reminders: optional notifications the evening before liturgy and activity days, scheduled on the device. The permission prompt appears only if the user turns reminders on.
+- Reporting problems: "Send feedback" (the speech-bubble icon with an exclamation mark in the header, or the Account menu) reaches the developer, who responds within 2 days. Users can report wrong or inappropriate AI answers this way.
+
+THE ONE NON-PUBLIC SOURCE
+The school emails its students a "Daily Announcements" newsletter. sfMate can summarize it, but only for accounts signed up with an @sfhs.com school email (the email is confirmed by the same code), because it isn't public. The demo account isn't one, so it has no access to it: the announcement prompt and summary button never appear, and asking about the announcements gets a short message explaining that they're for school accounts. Everything else in the app comes from public sources.
+
+PRIVACY AND CONTENT
+- No ads, analytics, or tracking. Conversations aren't saved to the user's account.
+- Answers are written by an AI model instructed to stay respectful and to answer school questions only from the school's sources. Each account is limited to 15 messages (40 for @sfhs.com accounts) per day.
+
+sfMate is an independent project. It is not affiliated with or run by Saint Francis High School.
+----------------------------------------------------------------------------------------------------
+
+
+BEFORE YOU SUBMIT (checklist)
+-----------------------------
+[ ] REVIEW_USERNAME and REVIEW_PASSWORD are set on Render, and logging in with them works.
+[ ] The latest server code is pushed and deployed (the app relies on it).
+[ ] The GPU is kept warm around the clock while the app is in review, so reviewers never hit a multi-minute
+    cold start. Ask Claude to set this up when you submit; switch back to the normal hours after approval.
+[ ] /support and /privacy show sfmate23@gmail.com, not a personal address.

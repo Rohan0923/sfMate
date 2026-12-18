@@ -1,0 +1,94 @@
+sfMate: App Store listing text
+==============================
+Paste each field into App Store Connect (My Apps -> sfMate). Limits are App Store Connect's, as of October 2026;
+App Store Connect shows the real limit next to each field, so trust it if a number here disagrees.
+Everything on this page is PUBLIC on the App Store.
+
+
+APP NAME  (max 30 characters; must be unique on the whole App Store)
+--------
+sfMate
+
+If "sfMate" is already taken, backups:
+sfMate: School Helper
+sfMate - Ask About School
+
+
+SUBTITLE  (max 30 characters; shown under the name)
+--------
+Your Saint Francis advisor
+
+Backup without the school's name (safer if Apple asks about the school's trademarks):
+Answers about school, fast
+
+
+PROMOTIONAL TEXT  (max 170 characters; shown above the description; can be changed any time without a new version)
+----------------
+Ask about lunch, the calendar, clubs, classes, or school rules and get a straight answer in seconds. Sign in with an @sfhs.com email to add the Daily Announcements.
+
+
+DESCRIPTION  (max 4000 characters)
+-----------
+sfMate is an AI advisor for Saint Francis High School students. Ask a question the way you'd text a friend, and get a clear answer drawn from the school's own information, with sources you can check.
+
+WHAT YOU CAN ASK
+• The calendar: Is there school Friday? What day type is it (G1, B2, L1...)? When's the next holiday, finals, or liturgy?
+• Lunch: What's at the Lancer Cafe today or later this week, and what does it cost?
+• Clubs and activities: What clubs are there, who moderates them, and how do you join?
+• Classes: Course descriptions, prerequisites, honors and AP, and graduation requirements.
+• School rules: Dress code, phones, attendance, and more, straight from the Student-Parent Handbook.
+• Everything else: Small talk, a study break, or a good spot to grab coffee nearby.
+• Daily Announcements (with your @sfhs.com school email): "What's in today's announcements?" sfMate summarizes each morning's email, covering only the topics you pick, plus that day's lunch. These are the school's own emails, so only @sfhs.com accounts get them. Everything else comes from public sources.
+
+MADE FOR YOU
+• Tell sfMate your grade, hobbies, and favorite food (all optional), and it tailors answers to you.
+• Get a reminder the evening before liturgy and activity days.
+• Switch to another app while an answer is being written, and it's waiting for you when you come back.
+
+PRIVATE BY DESIGN
+• No ads, no tracking, no analytics.
+• sfMate asks your permission before sending any question to its AI provider, and you can withdraw it any time.
+• Conversations aren't saved to your account.
+• Delete your account any time, right in the app.
+
+GOOD TO KNOW
+• Sign up with any email (we send you a code to confirm it). Use your @sfhs.com school email to also get the Daily Announcements.
+• Accounts can send up to 40 messages a day with an @sfhs.com email, or 15 with any other email.
+• sfMate uses AI and can make mistakes. Check important information with the school or the Student-Parent Handbook.
+• sfMate is an independent project. It is not affiliated with, endorsed by, or run by Saint Francis High School.
+
+
+KEYWORDS  (max 100 characters; commas, no spaces; don't repeat words already in the name or subtitle)
+--------
+sfhs,high school,announcements,schedule,calendar,lunch,menu,clubs,courses,handbook,student,planner
+
+
+URLS
+----
+Support URL (required):          https://sfmate.onrender.com/support
+Privacy Policy URL (required):   https://sfmate.onrender.com/privacy
+Marketing URL (optional):        https://sfmate.onrender.com/
+
+The support and privacy pages show sfmate23@gmail.com (SUPPORT_EMAIL's default). If SUPPORT_EMAIL is set on
+Render, that value wins, so make sure it isn't a personal address.
+
+
+CATEGORY
+--------
+Primary:    Education
+Secondary:  Productivity
+
+
+OTHER FIELDS
+------------
+Price:          Free (no in-app purchases)
+Availability:   United States only. Simplest choice: the app is for one school in California, and selling in the
+                EU brings extra trader-contact rules (Apple publishes a trader's address, phone, and email there).
+Copyright:      2026 <your mom's legal name>   (public; it should name whoever owns the app, which is the
+                account holder)
+Age rating:     Fill in Apple's questionnaire honestly in App Store Connect. sfMate has an open-ended AI chat, so
+                expect the questions about user-generated content and chat to apply; the result will likely be
+                13+. I haven't seen the current questionnaire, so don't treat 13+ as certain.
+Devices:        The app is currently set to run on iPhone AND iPad, so Apple requires iPad screenshots too and may
+                review it on an iPad. To make it iPhone-only instead, change Supported Destinations in Xcode
+                (General tab) to iPhone only.

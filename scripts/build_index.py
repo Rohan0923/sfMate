@@ -28,7 +28,7 @@ HANDBOOK_URL = "https://www.sfhs.com/ams/SFWeb_DeansOffice_StudentParentHandbook
 HANDBOOK_LABEL = "Student-Parent Handbook 2026-27"
 GUIDE_URL = "https://www.sfhs.com/ams/SFWeb_Course_Scheduling_Guide_202627_Final-1887.pdf"
 GUIDE_LABEL = "Course Scheduling Guide 2026-27"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; sfMate-RAG/1.0)"}
+HEADERS = {**config.SFHS_HEADERS, "User-Agent": "Mozilla/5.0 (compatible; sfMate-RAG/1.0)"}   # Accept headers get past sfhs.com's bot filter
 CACHE_DIR = config.ROOT / ".build-cache"   # downloaded PDFs + crawled pages (not committed)
 
 

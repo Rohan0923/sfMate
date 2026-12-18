@@ -1,0 +1,138 @@
+sfMate: draft answers for App Store Connect
+============================================
+Drafted October 13, 2026 from what the code does. These must match the privacy policy (/privacy). If the app starts
+collecting something new, update both.
+
+Where: App Store Connect -> your app -> App Privacy -> Get Started (or Edit).
+
+
+PART 1: APP PRIVACY ("nutrition label")
+----------------------------------------
+
+Q: Do you or your third-party partners collect data from this app?
+A: Yes, we collect data from this app.
+
+Q: Which data types? Check exactly these 8 (leave everything else unchecked):
+
+   Contact Info      -> Name
+   Contact Info      -> Email Address
+   User Content      -> Customer Support
+   User Content      -> Other User Content
+   Identifiers       -> User ID
+   Usage Data        -> Product Interaction
+   Diagnostics       -> Other Diagnostic Data
+   Other Data        -> Other Data Types
+
+For EACH one, Apple asks three things. Answers:
+
+1. Contact Info -> Name
+   What it is: the name you sign up with, and the optional first name on the profile.
+   Purposes:   [x] App Functionality   [x] Product Personalization
+   Linked to the user's identity?   Yes
+   Used for tracking?               No
+
+2. Contact Info -> Email Address
+   What it is: the email used to sign up (any email; an @sfhs.com one also unlocks the Daily Announcements) for the account, sign-in, and verification codes.
+   Purposes:   [x] App Functionality
+   Linked to the user's identity?   Yes
+   Used for tracking?               No
+
+3. User Content -> Customer Support
+   What it is: messages sent with "Send feedback" (saved, and emailed to the developer).
+   Purposes:   [x] App Functionality
+   Linked to the user's identity?   Yes
+   Used for tracking?               No
+
+4. User Content -> Other User Content
+   What it is: the questions students type (sent to the server and to RunPod to write the answer; the first part of
+   each question appears in server logs), plus the optional hobbies and favorite food on the profile.
+   Purposes:   [x] App Functionality   [x] Product Personalization
+   Linked to the user's identity?   Yes  (questions are asked while signed in, and the profile is tied to the account)
+   Used for tracking?               No
+
+5. Identifiers -> User ID
+   What it is: the sfMate username.
+   Purposes:   [x] App Functionality
+   Linked to the user's identity?   Yes
+   Used for tracking?               No
+
+6. Usage Data -> Product Interaction
+   What it is: how many messages each student sends per day (for the daily limit), and which Daily Announcements
+   prompt they last answered.
+   Purposes:   [x] App Functionality
+   Linked to the user's identity?   Yes
+   Used for tracking?               No
+
+7. Diagnostics -> Other Diagnostic Data
+   What it is: IP addresses, used briefly to block repeated sign-in/sign-up attempts and recorded in the server's
+   request logs (deleted within 30 days). Apple says stored IP addresses must be declared under whatever type matches
+   how they're used; security and troubleshooting logs fit here best.
+   Purposes:   [x] App Functionality   (Apple's definition includes security and fraud prevention)
+   Linked to the user's identity?   Yes  (Apple treats IP addresses as personal data unless de-identified)
+   Used for tracking?               No
+
+8. Other Data -> Other Data Types
+   What it is: the optional grade (9-12) and Daily Announcements topic choices on the profile.
+   Purposes:   [x] App Functionality   [x] Product Personalization
+   Linked to the user's identity?   Yes
+   Used for tracking?               No
+
+Leave UNCHECKED (sfMate doesn't collect these):
+   Health & Fitness, Financial Info, Location (precise or coarse), Sensitive Info, Contacts, Emails or Text Messages,
+   Photos or Videos, Audio Data, Gameplay Content, Browsing History, Search History, Device ID, Purchases,
+   Advertising Data, Other Usage Data, Crash Data, Performance Data.
+
+Notes on the judgment calls:
+ - Never pick "Third-Party Advertising", "Developer's Advertising or Marketing", or "Analytics": sfMate has none.
+ - Tracking is "No" everywhere, so the app does NOT need Apple's "Allow tracking?" (App Tracking Transparency) prompt.
+ - Passwords aren't one of Apple's data types (they're stored only as a hash), so there's nothing to check for them.
+ - IP addresses: declared under Other Diagnostic Data (item 7). sfMate never works out anyone's location from them,
+   so Location stays unchecked.
+ - Reminders are scheduled on the phone, with no push token or device ID sent anywhere, so nothing to declare.
+ - Feedback might qualify for Apple's "optional disclosure" exemption, but declaring it is simpler and safer.
+ - Some apps file typed questions under "Search History" instead of "Other User Content". Either is defensible;
+   "Other User Content" fits a chatbot better.
+ - sfMate has no crash-reporting SDK. Crash reports Apple collects itself (from people who opt in) don't need to be
+   declared, as far as I know. Double-check Apple's current wording when you fill this in.
+
+
+PART 2: OTHER APP STORE CONNECT FIELDS
+--------------------------------------
+
+Privacy Policy URL:   https://sfmate.onrender.com/privacy
+Support URL:          https://sfmate.onrender.com/support
+(If you add a custom domain, use that instead.)
+
+Encryption / export compliance: the app's Info.plist now says ITSAppUsesNonExemptEncryption = NO (it only uses
+standard HTTPS), so App Store Connect shouldn't ask about encryption on each upload. If it ever does: "None of the
+algorithms mentioned above" / exempt.
+
+
+PART 3: APP REVIEW INFORMATION (on the version page; TestFlight has the same fields under Test Information)
+-----------------------------------------------------------------------------------------------------------
+
+Sign-in required:   [x]
+User name:          appreview
+Password:           the REVIEW_PASSWORD you set in Render (not written here on purpose)
+
+Notes (paste this, edit as you like):
+
+  sfMate is a chatbot for students at Saint Francis High School. It answers questions about the
+  school's Daily Announcements, calendar, lunch menu, clubs, courses, and rules, using the school's public sources.
+  New accounts need an email plus an emailed code, so we've provided a review account above that signs in without
+  one. It isn't an @sfhs.com account, so it can't see the Daily Announcements (the only non-public source).
+
+  - The AI runs on a GPU that sleeps when idle, so the FIRST answer can take 1-3 minutes while it wakes up. Answers
+    after that are fast.
+  - After logging in, the app asks permission to send questions to RunPod, which runs sfMate's AI model (guideline
+    5.1.2). Tap "I agree" to use the chat. It can be withdrawn in Profile, topics & reminders -> Stop sharing.
+  - Try: "When is the next liturgy?", "What's on the menu?", or "Upcoming events this week?".
+  - Send feedback (and reporting a wrong or inappropriate answer): the speech-bubble button at the top of the chat,
+    or the account menu -> Send feedback.
+  - Delete account: account menu (top right) -> Delete account. The review account is restored automatically the
+    next time you log in with it.
+  - Reminders: account menu -> Profile, topics & reminders -> turn on Liturgy days or Activity days. Notifications
+    arrive at 6 PM Pacific the day before those school days.
+  - Privacy policy and support: on the login screen, and in the account menu -> Privacy policy / Support.
+
+Before each submission: send sfMate a question yourself to wake the GPU, and check your RunPod credit isn't used up.

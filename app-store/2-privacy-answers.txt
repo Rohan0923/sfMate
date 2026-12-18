@@ -1,0 +1,92 @@
+sfMate: answers for App Store Connect "App Privacy"
+===================================================
+Where: App Store Connect -> sfMate -> App Privacy -> Get Started. Apple turns these answers into the public
+"privacy label" on the App Store page.
+
+Based on what the code actually does (sfmate/app/db.py, main.py, auth.py; the iOS app in sfmate-ios) and on
+privacy.html. If the app changes what it collects, update these answers AND privacy.html together.
+
+How Apple defines "collect": data sent off the phone and kept longer than it takes to answer the request.
+That's why questions count below: the first part of each question stays in server logs for up to 30 days, and
+RunPod keeps its endpoint logs for up to 90 days.
+
+
+1. "Do you or your third-party partners collect data from this app?"
+   -> YES
+
+
+2. Data types to select, and what to answer for each
+   For EVERY type below:
+     - Used for tracking?  NO  (sfMate never links this data with other companies' data for ads, and has no ads)
+     - Linked to the user's identity?  YES  (it's tied to their sfMate account)
+
+   CONTACT INFO
+   [x] Name
+         What: the name given at sign-up, and the optional first name in the profile.
+         Purposes: App Functionality, Product Personalization (the first name personalizes answers and the greeting).
+   [x] Email Address
+         What: the email used to sign up and receive the verification code (any email; @sfhs.com ones also unlock the Daily Announcements); also kept with feedback.
+         Purposes: App Functionality.
+
+   USER CONTENT
+   [x] Customer Support
+         What: messages sent with "Send feedback" (saved with username, email, and app version; emailed to the developer).
+         Purposes: App Functionality.
+   [x] Other User Content
+         What: questions and the recent conversation (sent to the server and to RunPod, the AI provider; the first
+         part of each question stays in server logs), and the optional profile answers: hobbies and favorite food.
+         Purposes: App Functionality, Product Personalization.
+
+   IDENTIFIERS
+   [x] User ID
+         What: the sfMate username.
+         Purposes: App Functionality.
+
+   USAGE DATA
+   [x] Product Interaction
+         What: how many messages each student sends per day (enforces the daily limit), and which Daily
+         Announcements prompt they last answered.
+         Purposes: App Functionality.
+
+   DIAGNOSTICS
+   [x] Other Diagnostic Data
+         What: IP addresses, used briefly to block repeated sign-in/sign-up attempts and recorded in the server's
+         request logs (deleted within 30 days). Apple says stored IP addresses must be declared under whichever
+         type matches how they're used; security and troubleshooting logs fit here best.
+         Purposes: App Functionality (Apple's definition includes security and fraud prevention).
+
+   OTHER DATA
+   [x] Other Data Types
+         What: optional profile answers that don't fit the categories above: grade, and the Daily Announcements
+         topics the student picks.
+         Purposes: App Functionality, Product Personalization.
+
+
+3. Data types to leave UNCHECKED (sfMate doesn't collect them)
+   Phone Number, Physical Address, Other User Contact Info
+   Health & Fitness, Financial Info, Sensitive Info
+   Precise Location, Coarse Location
+   Contacts
+   Emails or Text Messages, Photos or Videos, Audio Data, Gameplay Content
+   Browsing History, Search History
+   Device ID (no advertising ID, no device identifier, no push token; reminders are scheduled on the phone)
+   Purchases
+   Advertising Data, Other Usage Data
+   Crash Data, Performance Data (no analytics or crash-reporting tools)
+
+
+4. Judgment calls, so you know where the gray areas are
+   - IP addresses: declared under Other Diagnostic Data (the cautious choice; Apple has no separate "IP address"
+     type). sfMate never works out anyone's location from them, so Location stays unchecked.
+   - Questions are not saved to the student's account, but they still count as collected because of the logs
+     described at the top. Leaving "Other User Content" unchecked would understate it.
+   - Chat history on the phone: the current conversation lives only in the app's memory and isn't stored on the
+     server, so it adds nothing here.
+   - These answers are my best mapping of the code to Apple's categories, not legal advice. If Apple's form
+     words something differently, go with the more cautious answer.
+
+
+5. Related fields elsewhere in App Store Connect
+   - Privacy Policy URL: https://sfmate.onrender.com/privacy
+   - The app asks for permission before sending anything to the AI provider (ConsentView), and accounts can be
+     deleted in the app (Account menu -> Delete account). Both are things Apple's reviewers look for.
