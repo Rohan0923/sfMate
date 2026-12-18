@@ -308,9 +308,12 @@ def chat(req: ChatRequest, user=Depends(auth.current_user), x_request_id: str = 
     message = req.message.strip()[:2000]
     if not message:
         raise HTTPException(400, "Type a question first")
-    use_one_message(user["username"], daily_limit(user))
     history = [{"role": m["role"], "content": str(m["content"])[:4000]}
                for m in req.history if m.get("role") in ("user", "assistant")][-6:]   # last 3 exchanges
+    reminder_reply = my.from_chat(user["username"], message, history)
+    if reminder_reply is not None:   # "remind me to...": saved to their My page in code; no model, so no message used up
+        return answer_response(user, x_request_id, None, iter([{"sources": []}, reminder_reply]))
+    use_one_message(user["username"], daily_limit(user))
     return answer_response(user, x_request_id, None,
                            router.answer(message, history, user["profile"], school=auth.is_school_member(user)))
 

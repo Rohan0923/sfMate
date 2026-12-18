@@ -801,7 +801,7 @@ function renderReminders() {
   const { due, upcoming, done } = reminders;
   const group = (title, list, kind) => (list.length ? `<h3>${title}</h3>` + list.map((r) => reminderRow(r, kind)).join("") : "");
   $("reminderLists").innerHTML = group("Time's up", due, "due") + group("Coming up", upcoming, "upcoming") + group("Done this week", done, "done")
-    || `<p class="empty">No reminders yet. Add one above.</p>`;
+    || `<p class="empty">No reminders yet. Add one above, or tell sfMate in the chat: "remind me to bring cleats tomorrow at 7am".</p>`;
   if (!$("reminderWhen").value && reminders.now) {   // a starting point for the Add form: tomorrow, 7 AM
     const t = wallClock(reminders.now);
     $("reminderWhen").value = new Date((t.day + 1) * 864e5).toISOString().slice(0, 10) + "T07:00";

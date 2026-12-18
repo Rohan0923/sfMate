@@ -121,3 +121,97 @@ def test_old_finished_reminders_are_cleared_out_and_deleting_the_account_takes_t
     assert sorted(r["text"] for r in rows(db.my_reminders)) == ["done last week", "new"]   # kept for a month
     assert client.delete("/account", headers=h).status_code == 200
     assert rows(db.my_reminders) == []
+
+
+# ---------- from the chat ----------
+NOW = datetime(2026, 11, 30, 14, 0, tzinfo=TZ)   # Monday, 2 PM
+
+
+def at(month, day, hour, minute=0):
+    return datetime(2026, month, day, hour, minute, tzinfo=TZ)
+
+
+@pytest.mark.parametrize("message,text,when,timed", [
+    ("remind me to bring cleats tomorrow at 7am", "Bring cleats", at(12, 1, 7), True),
+    ("Remind me to email Mr. K about the lab on Friday at 3", "Email Mr. K about the lab", at(12, 4, 15), True),
+    ("can you remind me tomorrow to turn in the field trip form?", "Turn in the field trip form", at(12, 1, 7), False),   # no time: 7 AM
+    ("set a reminder for dec 4 at 7:30 to pack lunch", "Pack lunch", at(12, 4, 7, 30), True),
+    ("remind me in 20 minutes to check the oven", "Check the oven", at(11, 30, 14, 20), True),
+    ("remind me in an hour to call mom", "Call mom", at(11, 30, 15), True),
+    ("remind me in half an hour to call mom", "Call mom", at(11, 30, 14, 30), True),
+    ("remind me to call mom at 5", "Call mom", at(11, 30, 17), True),                      # the next 5 o'clock
+    ("remind me at 9 to start homework", "Start homework", at(11, 30, 21), True),          # ...and the next 9
+    ("remind me at 1 to eat", "Eat", at(12, 1, 1), True),                                  # literally the next one; the reply says the time
+    ("remind me at 1pm to eat", "Eat", at(12, 1, 13), True),                               # 1 PM has passed today
+    ("remind me tonight to study for chem", "Study for chem", at(11, 30, 19), True),
+    ("remind me tomorrow morning to bring my PE clothes", "Bring my PE clothes", at(12, 1, 7), True),
+    ("remind me tomorrow morning at 8 to stretch", "Stretch", at(12, 1, 8), True),
+    ("remind me friday night at 8 to pack", "Pack", at(12, 4, 20), True),
+    ("tomorrow remind me to bring $5 at lunch", "Bring $5", at(12, 1, 12), True),
+    ("Reminder: dentist at 4pm tomorrow", "Dentist", at(12, 1, 16), True),
+    ("remind me that I have a quiz next tuesday", "I have a quiz", at(12, 8, 7), False),
+    ("remind me to read chapter 5 by 9 tomorrow", "Read chapter 5", at(12, 1, 9), True),
+    ("remind me to study for Friday's test on thursday at 6pm", "Study for Friday's test", at(12, 3, 18), True),
+    ("remind me to turn in the form after school", "Turn in the form", at(11, 30, 15), True),
+    ("remind me on 12/15 at 15:00 to register", "Register", at(12, 15, 15), True),
+    ("please remind me to submit my essay by 11:59pm tonight, thanks", "Submit my essay", at(11, 30, 23, 59), True),
+    ("remind me to bring 3 pencils friday", "Bring 3 pencils", at(12, 4, 7), False),      # a number that isn't a time
+    ("remind me about the dance friday", "The dance", at(12, 4, 7), False),
+    ("remind me to bring cleats", "Bring cleats", None, False),
+    ("remind me to study for tomorrow's quiz", "Study for tomorrow's quiz", None, False),  # the quiz is tomorrow; when to remind isn't said
+    ("remind me tomorrow at 3", "", at(12, 1, 15), True),
+])
+def test_reading_a_reminder_request(message, text, when, timed):
+    got = my.read_request(message, NOW)
+    assert (got["text"], got["when"], got["timed"]) == (text, when, timed)
+
+
+def ask(client, h, message, history=()):
+    from tests.test_app import sse_events
+    events = sse_events(client.post("/chat", json={"message": message, "history": list(history)}, headers=h).text)
+    assert events[0] == {"sources": []} and events[-1] == {"done": True}
+    return "".join(e.get("delta", "") for e in events)
+
+
+def test_chat_sets_a_reminder_without_the_model(client, make_user, fake_llm):
+    h = make_user()
+    reply = ask(client, h, "remind me to bring cleats tomorrow")
+    assert "**Bring cleats**" in reply and "at 7:00 AM" in reply and "You didn't say a time, so I picked 7:00 AM." in reply
+    assert "My page" in reply and "no phone notifications yet" in reply
+    (saved,) = client.get("/my/reminders", headers=h).json()["upcoming"]
+    due = datetime.fromisoformat(saved["due_at"])
+    assert saved["text"] == "Bring cleats" and (due.date(), due.hour) == (datetime.now(TZ).date() + timedelta(days=1), 7)
+    assert fake_llm.calls == [] and rows(db.usage) == []   # no model, and it didn't use up a message
+    listed = ask(client, h, "what are my reminders?")
+    assert "- **Bring cleats**: tomorrow (" in listed and fake_llm.calls == []
+    assert "My page" in ask(client, h, "delete my reminder") and fake_llm.calls == []
+
+
+def test_chat_asks_when_and_reads_the_answer(client, make_user, fake_llm):
+    h = make_user()
+    question = ask(client, h, "remind me to call home")
+    assert question.startswith("When should I remind you?") and rows(db.my_reminders) == []
+    history = [{"role": "user", "content": "remind me to call home"}, {"role": "assistant", "content": question}]
+    reply = ask(client, h, "tomorrow at 5pm", history)
+    assert "**Call home**" in reply and "at 5:00 PM" in reply and "picked" not in reply
+    assert [r["text"] for r in rows(db.my_reminders)] == ["Call home"] and fake_llm.calls == []
+    client.post("/chat", json={"message": "never mind", "history": history}, headers=h)   # not an answer to "when": a message for the model
+    assert len(fake_llm.calls) > 0 and len(rows(db.my_reminders)) == 1
+
+
+def test_chat_explains_what_it_cant_do(client, make_user, fake_llm):
+    h = make_user()
+    assert "repeating reminders" in ask(client, h, "remind me every monday to bring cleats")
+    assert 'like "remind me to bring cleats tomorrow at 7am"' in ask(client, h, "how do I set a reminder?")
+    assert "already passed" in ask(client, h, "remind me yesterday at 3pm to call home")
+    assert ask(client, h, "what are my reminders").startswith("You don't have any reminders right now.")
+    assert rows(db.my_reminders) == [] and fake_llm.calls == []
+
+
+@pytest.mark.parametrize("question", ["remind me what the dress code is", "remind me when the dance is",
+                                      "remind me about the dress code", "can you remind me how many credits I need?"])
+def test_questions_that_say_remind_still_go_to_the_model(client, make_user, fake_llm, question):
+    h = make_user()
+    client.post("/chat", json={"message": question}, headers=h)
+    assert len(fake_llm.calls) > 0 and rows(db.my_reminders) == [] and rows(db.usage)[0]["count"] == 1
+

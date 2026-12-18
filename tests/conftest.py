@@ -43,7 +43,7 @@ class FakeLLM:
     def calls_for(self, step):
         return [m for m in self.calls if self.step(m) == step]
 
-    def stream_chat(self, messages, max_tokens=512, temperature=0.3):
+    def stream_chat(self, messages, max_tokens=512, temperature=0.3, allow_empty=False):
         self.calls.append(messages)
         if self.fail:
             raise llm.LLMError("sfMate's brain didn't respond. Try again in a minute.")

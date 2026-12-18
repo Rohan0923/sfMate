@@ -41,7 +41,15 @@ class LLMError(Exception):
     pass
 
 
-RETRYABLE = (APIConnectionError, APITimeoutError)
+class _WorkerProblem(Exception):
+    """The worker answered, but with an error or no answer text (the same request would do the same again)."""
+
+
+class _NothingBack(Exception):
+    """The reply had nothing in it at all: worth another try."""
+
+
+RETRYABLE = (APIConnectionError, APITimeoutError, _NothingBack)
 COLD_START_ATTEMPTS = 3
 
 
@@ -52,10 +60,20 @@ def _should_retry(err):
     return isinstance(err, APIStatusError) and err.status_code in (429, 502, 503, 504)
 
 
-def stream_chat(messages, max_tokens=512, temperature=0.3):
-    """Yields text pieces as the model writes them. Retries (quietly) if the endpoint fails before the first token."""
+def _worker_error(event):
+    """What a chunk without choices says went wrong, if it's an error. vLLM sends errors (a prompt too long for the
+    model, say) inside the stream as {"object": "error", "message": ...}, which would otherwise read as no answer."""
+    extra = event.model_extra or {}
+    if getattr(event, "object", "") == "error" or "message" in extra or "error" in extra:
+        return str(extra.get("message") or extra.get("error") or extra)[:400]
+    return ""
+
+
+def stream_chat(messages, max_tokens=512, temperature=0.3, allow_empty=False):
+    """Yields text pieces as the model writes them. Retries (quietly) if the endpoint fails before the first token.
+    An answer with no text in it is a failure too (LLMError, with the reason in the log) unless `allow_empty`."""
     for attempt in range(1, COLD_START_ATTEMPTS + 1):
-        started = False
+        started, answered, thinking, finish = False, False, False, None
         _touch()
         try:
             stream = client().chat.completions.create(
@@ -65,12 +83,23 @@ def stream_chat(messages, max_tokens=512, temperature=0.3):
             )
             for event in stream:
                 if not event.choices:
+                    problem = _worker_error(event)
+                    if problem:
+                        raise _WorkerProblem(f"the worker sent an error: {problem}")
                     continue
-                piece = event.choices[0].delta.content
+                choice = event.choices[0]
+                answered, finish = True, choice.finish_reason or finish
+                thinking = thinking or bool(getattr(choice.delta, "reasoning_content", None) or getattr(choice.delta, "reasoning", None))
+                piece = choice.delta.content
                 if piece:
                     started = True
                     yield piece
             _touch()   # the worker's idle timer just restarted
+            if not started and not allow_empty:
+                if not answered:
+                    raise _NothingBack("the reply had nothing in it")
+                raise _WorkerProblem(f"the model wrote no answer text (finish_reason={finish}, max_tokens={max_tokens}"
+                                     + (", only thinking" if thinking else "") + ")")
             return
         except LLMError:
             raise   # already a clear message (e.g. the endpoint isn't configured)
@@ -82,9 +111,9 @@ def stream_chat(messages, max_tokens=512, temperature=0.3):
             time.sleep(5 * attempt)
 
 
-def complete(messages, max_tokens=200, temperature=0.8):
+def complete(messages, max_tokens=200, temperature=0.8, allow_empty=False):
     """Whole answer at once (for short things like the welcome message)."""
-    return "".join(stream_chat(messages, max_tokens=max_tokens, temperature=temperature)).strip()
+    return "".join(stream_chat(messages, max_tokens=max_tokens, temperature=temperature, allow_empty=allow_empty)).strip()
 
 
 def _touch():
@@ -111,7 +140,7 @@ def warm_up():
 def _warm():
     global _warming
     try:
-        complete([{"role": "user", "content": "hi"}], max_tokens=1)
+        complete([{"role": "user", "content": "hi"}], max_tokens=1, allow_empty=True)   # one token can be blank
     except LLMError:
         pass   # already logged; the first real question just pays the cold start
     except Exception:

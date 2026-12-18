@@ -88,7 +88,7 @@ def classify(question, history, today, school=True):
     asked = (f"Previous question (for context): {prev[:300]}\n" if prev else "") + f"Question: {question}"
     categories = CATEGORIES if school else PUBLIC_CATEGORIES
     reply = llm.complete([{"role": "system", "content": CLASSIFY_INSTRUCTIONS if school else CLASSIFY_INSTRUCTIONS_PUBLIC},
-                          {"role": "user", "content": asked}], max_tokens=12, temperature=0)
+                          {"role": "user", "content": asked}], max_tokens=12, temperature=0, allow_empty=True)   # blank: keyword rules
     found = list(dict.fromkeys(w for w in re.findall(r"[a-z]+", reply.lower()) if w in categories))
     if not found:
         log.warning("classifier said %r; using keyword rules", reply[:60])

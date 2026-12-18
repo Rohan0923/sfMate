@@ -140,6 +140,12 @@ def test_a_restart_starts_from_the_saved_menu(monkeypatch):
         def raise_for_status(self): pass
     monkeypatch.setattr(menu.requests, "get", lambda url, **kw: Resp())
     monkeypatch.setattr(config, "MENU_URL", "https://cafe")
+
+    class Clock(datetime):   # the page is read on NOW's date: its "10/7" means that October, whenever the test runs
+        @classmethod
+        def now(cls, tz=None):
+            return NOW
+    monkeypatch.setattr(menu, "datetime", Clock)
     assert menu.restore() is False   # nothing saved yet
     menu.refresh()
     good, read_at = menu.sections, menu.fetched_at
