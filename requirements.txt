@@ -6,6 +6,7 @@ uvicorn[standard]==0.54.0
 SQLAlchemy==2.1.3
 psycopg[binary]==3.3.6
 openai==3.24.0
+httpx2==2.13.1   # openai's HTTP library. Pinned: left to float, a rebuild picked up a newer one (2.18), which broke every model request
 httpx==0.28.1
 sentence-transformers==6.1.0
 torch==2.14.1

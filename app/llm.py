@@ -10,8 +10,7 @@ import logging
 import threading
 import time
 
-import httpx
-from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
+from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI, Timeout
 
 from . import config
 
@@ -31,7 +30,8 @@ def client():
         _client = OpenAI(
             base_url=config.LLM_BASE_URL,
             api_key=config.RUNPOD_API_KEY or "none",
-            timeout=httpx.Timeout(connect=15, read=config.LLM_FIRST_TOKEN_TIMEOUT, write=30, pool=30),
+            # openai's own Timeout: newer versions of the library underneath (httpx2 2.18) turn away an httpx.Timeout
+            timeout=Timeout(connect=15, read=config.LLM_FIRST_TOKEN_TIMEOUT, write=30, pool=30),
             max_retries=0,   # retries are handled below, only before the first token
         )
     return _client
