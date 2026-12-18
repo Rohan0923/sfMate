@@ -71,11 +71,35 @@ def test_next_liturgy_scans_the_rest_of_the_year(cal):
     assert "Robotics" not in matches and "Final Exams" not in matches
 
 
+def test_a_prayer_service_before_the_next_liturgy_day_gets_a_mention(cal):
+    text = schedule.context("when is the next liturgy?", [], NOW)[0]
+    assert "A1 - Interfaith Prayer Service [2] (NOT a liturgy day: an A1 day)" in text
+    assert "L1 - Mass of St. Francis [2] (a liturgy day)" in text or "[2] (a liturgy day)" in text
+    guide = text.split("Liturgy days are the L1 and L2 entries.")[1]
+    assert guide.startswith(" The next liturgy day is ") and "Coming sooner: Fri Oct 30, 2026 (A1 - Interfaith Prayer Service), 5 days earlier." in guide
+    assert "ALSO tell the student about it" in guide
+    assert "Liturgy days are" not in schedule.context("when's the next A1 day", [], NOW)[0]   # only for liturgy questions
+
+
+def test_a_liturgy_question_about_a_time_frame_says_what_counts(cal):
+    text = schedule.context("is there a liturgy on october 30?", [], NOW)[0]
+    about = text.split("About liturgies:")[1]
+    assert "Liturgy days in this time frame: NONE." in about
+    assert "Related, but NOT a liturgy day: Fri Oct 30, 2026 (A1 - Interfaith Prayer Service) (NOT a liturgy day: an A1 day)." in about
+    assert "A parent Mass" in about or "a parent Mass" in about
+    assert "The next liturgy day after this time frame is Wed Nov 4, 2026 (L1 - Mass of All Saints)" in about
+    follow_up = schedule.context("nothing on october 30?", [{"role": "user", "content": "when is the next liturgy?"}], NOW)[0]
+    assert "About liturgies:" in follow_up   # a short follow-up to a liturgy question
+    assert "About liturgies:" not in schedule.context("what's happening october 30?", [], NOW)[0]
+
+
 def test_parent_masses_are_not_student_liturgies(cal, monkeypatch):
     parent_mass = dict(next(ev for ev in calendars.events if "Concert" in ev["title"]), title="BRIC Parent Mass")
     monkeypatch.setattr(calendars, "events", calendars.events + [parent_mass])
     matches = schedule.context("when is the next liturgy?", [], NOW)[0].split("to the end of the school year")[1]
     assert "BRIC Parent Mass" not in matches and "L1 - Mass of All Saints" in matches
+    matches = schedule.context("when's the next mass", [], NOW)[0].split("to the end of the school year")[1]
+    assert "BRIC Parent Mass" not in matches and "L1 - Mass of All Saints" in matches   # asked with the word "mass" too
 
 
 def test_specific_words_get_first_claim_on_the_slots(cal, monkeypatch):

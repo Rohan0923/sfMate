@@ -7,6 +7,7 @@ Pages:  /  home    /login  sign up & log in    /setup  first-time profile    /ap
 API:    /auth/*  accounts    /account (DELETE)    /profile    /welcome    /warmup    /chat (streamed)    /announcements/*
         /answers/{id} (pick a streamed answer back up, or DELETE to stop it)
         /reminders and /feedback (iPhone app)    /my/reminders (the student's own reminders, on their My page)
+        /today (the iPhone app's Today page: day type, lunch, announcement lines, what's coming up)
 """
 import logging
 import threading
@@ -19,7 +20,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Re
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import announcements, answers, auth, calendars, clubs, config, gpu_schedule, llm, mailer, menu, my, prompts, rag, reminders, router
+from . import announcements, answers, auth, calendars, clubs, config, gpu_schedule, llm, mailer, menu, my, prompts, rag, reminders, router, today
 from .db import announcement_summaries, engine, feedback, usage, users
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -386,6 +387,14 @@ def announcement_summary(req: AnnouncementRequest, user=Depends(auth.require_sch
 @app.get("/reminders")
 def upcoming_reminders(user=Depends(auth.current_user)):
     return {"days": reminders.upcoming(prompts.school_now())}
+
+
+# ---------- the Today page (iPhone app) ----------
+@app.get("/today")
+def today_page(user=Depends(auth.current_user)):
+    """Read from the calendars, menu, and inbox already loaded: no model, except that the first school account to open
+    it after the day's announcements arrive starts the model writing their one-line versions (app/today.py)."""
+    return today.page(user["profile"], auth.is_school_member(user), prompts.school_now())
 
 
 # ---------- the student's own reminders (their My page) ----------

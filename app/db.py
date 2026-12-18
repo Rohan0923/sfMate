@@ -50,6 +50,13 @@ announcement_summaries = sa.Table(   # one shared summary per announcement email
     sa.Column("text", sa.Text, nullable=False),
 )
 
+announcement_lines = sa.Table(   # the Today page's one line per section of an announcement email (app/today.py)
+    "announcement_lines", metadata,
+    sa.Column("id", sa.String(512), primary_key=True),             # the email's id plus the version of the instructions
+    sa.Column("lines", sa.Text, nullable=False),                    # JSON: [{"topic": ..., "text": ...}]
+    sa.Column("created_at", sa.Float, nullable=False),
+)
+
 
 feedback = sa.Table(   # "Send feedback" in the app; each one is also emailed to SUPPORT_EMAIL
     "feedback", metadata,

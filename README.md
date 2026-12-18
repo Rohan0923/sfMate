@@ -193,6 +193,7 @@ app/site.py           Misc: the best sfhs.com pages, read whole and live
 app/dates.py          "next Friday", "this weekend", "Oct 12" -> exact dates
 app/menu.py           Lancer Cafe menu: read live, answered by day
 app/reminders.py      L/A days for the iPhone app's 6 PM day-before reminders (the app schedules them itself)
+app/today.py          the iPhone app's Today page: day type, lunch, one line per announcement section, what's coming up
 app/db.py             database tables
 app/static/           the pages (home, login, setup, chat, privacy, support)
 questionnaireAnswers.txt  draft answers for App Store Connect's App Privacy questions

@@ -45,6 +45,8 @@ HINTS = [
      re.compile(r"no school|holiday|break", re.I), False),
     (re.compile(r"finals?\b|final exams?|exam week", re.I), re.compile(r"final", re.I), False),
 ]
+L_DAY = re.compile(r"^L\d", re.I)   # the liturgy days themselves
+DAY_CODE = re.compile(r"^([A-Z]\d)\b")
 STOP = set("when what where which whose next last first school schools there have does will this that with from "
            "about upcoming coming time date dates days week weeks year happening going event events calendar "
            "anything something more much many long until does doing is are was were the and for period periods".split())
@@ -151,7 +153,11 @@ def scan(question, today):
     pool = calendars.events_between(today, end)
     title_patterns = [(title, schedule_only) for asks, title, schedule_only in HINTS if asks.search(question)]
     codes = {f"{l.upper()}{n}" for l, n in re.findall(r"\b([abgl])\s?([1-4])\b", question.lower())}
-    words = {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", question.lower()) if w not in STOP}
+    hinted = [asks for asks, _, _ in HINTS if asks.search(question)]
+    # the question's own words, minus the ones a hint already covers ("mass" would also find the parents' Masses,
+    # which the liturgy hint leaves out on purpose). One plural s comes off: "dances" -> "dance", "mass" stays.
+    words = {w[:-1] if w.endswith("s") and not w.endswith("ss") else w
+             for w in re.findall(r"[a-z]{4,}", question.lower()) if w not in STOP and not any(h.search(w) for h in hinted)}
 
     def by_hint(ev):
         return any(p.search(ev["title"]) and (calendars.is_day_schedule(ev) or not only) for p, only in title_patterns)
@@ -187,6 +193,8 @@ def context(question, history, now, first_n=1):
         events = calendars.events_between(tf.start, tf.end)
         num, sources = _numbering(first_n)
         lines = [f"Time frame of the question: {tf.describe()}.", ""] + _agenda_lines(tf.start, tf.end, events, num, now)
+        if _about_liturgies(question, history):
+            lines += _liturgy_frame_guide(tf, now)
         return "\n".join(lines), sources, tf
     near_end = today + timedelta(days=NEAR_DAYS - 1)
     near = calendars.events_between(today, near_end)
@@ -198,13 +206,81 @@ def context(question, history, now, first_n=1):
                  f"({day_label(year_end)}), in date order:")
     if not found:
         lines.append("  (none)")
+    about_liturgies = _about_liturgies(question, history)
     for ev in found:
         line = f"  - {day_label(_day(ev['start']))}, {_span(ev)}: {ev['title']}"
         if ev["location"]:
             line += f" @ {ev['location']}"
         line += f" [{num[ev['calendar']]}]" + (" (already over)" if _ended(ev, now) else "")
+        if about_liturgies:
+            line += " " + _liturgy_tag(ev)
         lines.append(line)
+    if about_liturgies:
+        lines += _liturgy_guide(found, now, question)
     return "\n".join(lines), sources, None
+
+
+def _about_liturgies(question, history):
+    """A liturgy question, or a short follow-up to one that only names a time ("nothing in January?")."""
+    prev = next((m["content"] for m in reversed(history) if m["role"] == "user"), "")
+    asks = HINTS[0][0]
+    return bool(asks.search(question) or (prev and asks.search(prev) and len(question.split()) <= 10
+                                          and not any(h.search(question) for h, _, _ in HINTS[1:])))
+
+
+def _said(ev):
+    return f"{day_label(_day(ev['start']))} ({ev['title']})"
+
+
+def _liturgy_frame_guide(tf, now):
+    """For a liturgy question about a time frame ("is there a liturgy in January?"): what counts, worked out here."""
+    on_schedule = lambda a, b: sorted((ev for ev in calendars.events_between(a, b)   # noqa: E731
+                                       if calendars.is_day_schedule(ev) and HINTS[0][1].search(ev["title"])),
+                                      key=lambda ev: _day(ev["start"]))
+    inside = on_schedule(tf.start, tf.end)
+    l_days = [ev for ev in inside if L_DAY.match(ev["title"])]
+    related = [ev for ev in inside if not L_DAY.match(ev["title"])]
+    out = ["", "About liturgies: liturgy days are the L1 and L2 entries on the School Schedule calendar. Liturgy days in "
+               "this time frame: " + ("; ".join(_said(ev) for ev in l_days) if l_days else "NONE") + "."]
+    if related:
+        out.append("Related, but NOT a liturgy day: " + "; ".join(f"{_said(ev)} {_liturgy_tag(ev)}" for ev in related)
+                   + ". Tell the student about it too, saying which day type it's on.")
+    out.append("A Mass on the other calendar (a parent Mass, for example) is not a student liturgy: leave it out.")
+    after = tf.end + timedelta(days=1)
+    later = next((ev for ev in on_schedule(max(after, now.date()), school_year_end(now.date()))
+                  if L_DAY.match(ev["title"]) and _day(ev["start"]) >= after), None)
+    if not l_days and later:
+        out.append(f"The next liturgy day after this time frame is {_said(later)}: tell the student that too.")
+    return out
+
+
+def _liturgy_tag(ev):
+    if L_DAY.match(ev["title"]):
+        return "(a liturgy day)"
+    code = DAY_CODE.match(ev["title"])
+    return f"(NOT a liturgy day: {'an ' + code[1] + ' day' if code else 'another kind of day'})"
+
+
+def _liturgy_guide(found, now, question=""):
+    """Which entry answers "the next liturgy", and which earlier ones deserve a mention: a prayer service or Mass on
+    another day type isn't a liturgy day, but a student asking about liturgies wants to hear about it."""
+    ahead = [ev for ev in found if not _ended(ev, now)]
+    nxt = next((ev for ev in ahead if L_DAY.match(ev["title"])), None)
+    if not nxt:
+        return []
+    said = _said
+    out = [f"\nLiturgy days are the L1 and L2 entries. The next liturgy day is {said(nxt)}: that is the answer to "
+           f'"when is the next liturgy".']
+    named_mass = next((ev for ev in ahead if L_DAY.match(ev["title"]) and re.search(r"\bmass\b", ev["title"], re.I)), None)
+    if re.search(r"\bmass(es)?\b", question, re.I) and named_mass and named_mass is not nxt:
+        out.append(f"The student said \"Mass\": the next liturgy day that is a Mass by name is {said(named_mass)}. Give both.")
+    sooner = [ev for ev in ahead if _day(ev["start"]) < _day(nxt["start"]) and not L_DAY.match(ev["title"])]
+    if sooner:
+        gap = lambda ev: (_day(nxt["start"]) - _day(ev["start"])).days   # noqa: E731
+        out.append("Coming sooner: " + "; ".join(f"{said(ev)}, {gap(ev)} days earlier" for ev in sooner) + ". Not a "
+                   "liturgy day, so it isn't the answer, but ALSO tell the student about it in a sentence right after "
+                   "the answer, with its own date, what it is, and which day type it's on.")
+    return out
 
 
 ANSWER_DATES = re.compile(r"ANSWER DATES:\s*(.*)", re.I)
